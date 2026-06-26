@@ -9,13 +9,13 @@ KEYA=0101010101010101010101010101010101010101010101010101010101010101
 KEYB=0202020202020202020202020202020202020202020202020202020202020202
 KEYC=0303030303030303030303030303030303030303030303030303030303030303
 
+mkdir -p ./bin
+
 echo "→ build"
 go build -o ./bin/gossipnode .
 
 EB=$(./bin/gossipnode -key "$KEYB" -port 30302 -print-enode)
 EC=$(./bin/gossipnode -key "$KEYC" -port 30303 -print-enode)
-
-mkdir -p ./bin
 echo "→ subindo C (fim da linha)"
 ./bin/gossipnode -name C -key "$KEYC" -port 30303 &        echo $! > ./bin/c.pid
 echo "→ subindo B (disca C)"
