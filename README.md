@@ -26,4 +26,4 @@ go run . -name X -port 30311 -peers <enode>   # sobe um nó avulso e conecta a o
 go run . -key <hex> -port 30311 -print-enode  # imprime o enode (chave fixa = enode estável)
 ```
 
-Requer Go 1.26+. Offline-friendly: rode `go mod download` uma vez com internet.
+Requer Go 1.25+. Offline-friendly: rode `go mod download` uma vez com internet.
