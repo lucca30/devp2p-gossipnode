@@ -1,4 +1,4 @@
-.PHONY: build demo stop test clean play smoke
+.PHONY: build demo stop test clean play smoke etapa1
 
 build:
 	go build -o ./bin/gossipnode .
@@ -18,6 +18,9 @@ clean:
 
 play:
 	@INTERACTIVE=1 bash scripts/play.sh all
+
+etapa1:
+	@bash scripts/play.sh etapa1
 
 smoke:
 	@for t in test/*.sh; do echo "== $$t =="; bash "$$t" || exit 1; done

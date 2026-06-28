@@ -49,7 +49,18 @@ need_internet() {              # 0 = online
 }
 
 # etapas são preenchidas em tasks seguintes
-etapa1() { echo "etapa1 ainda não implementada"; }
+etapa1() {
+  banner "Etapa 1 · Identidade"
+  rm -f demo.key demo.enr
+  run_step "gera a node key secp256k1" \
+    "go run $DEVP2P key generate demo.key"
+  run_step "empacota a chave num enode://" \
+    "go run $DEVP2P key to-enode -ip 127.0.0.1 -tcp 30303 demo.key"
+  run_step "monta o ENR assinado (EIP-778)" \
+    "go run $DEVP2P key to-enr -ip 127.0.0.1 -tcp 30303 -udp 30303 demo.key | tee demo.enr"
+  run_step "abre o ENR: Node ID + 5 pares" \
+    "go run $DEVP2P enrdump \"\$(cat demo.enr)\""
+}
 etapa2() { echo "etapa2 ainda não implementada"; }
 etapa3() { echo "etapa3 ainda não implementada"; }
 etapa4() { echo "etapa4 ainda não implementada"; }
