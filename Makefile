@@ -1,10 +1,13 @@
-.PHONY: build demo stop test clean play smoke etapa1
+.PHONY: build demo etapa4 stop test clean play smoke etapa1
 
 build:
 	go build -o ./bin/gossipnode .
 
 demo: build
-	@bash scripts/demo.sh
+	@bash scripts/play.sh etapa4
+
+etapa4:
+	@bash scripts/play.sh etapa4
 
 stop:
 	@bash scripts/stop.sh

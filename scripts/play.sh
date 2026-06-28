@@ -48,6 +48,20 @@ need_internet() {              # 0 = online
   command -v nc >/dev/null 2>&1 && nc -z -w3 1.1.1.1 443 >/dev/null 2>&1
 }
 
+wait_for() {                   # $1=arquivo  $2=padrão (espera ~8s)
+  local i; for i in $(seq 1 40); do grep -q "$2" "$1" 2>/dev/null && return 0; sleep 0.2; done
+  return 1
+}
+
+start_node() {                 # $1=nome $2=key $3=porta $4=peers $5=say
+  mkdir -p ./bin
+  local args=(-name "$1" -key "$2" -port "$3")
+  [ -n "$4" ] && args+=(-peers "$4")
+  [ -n "$5" ] && args+=(-say "$5")
+  ./bin/gossipnode "${args[@]}" > "./bin/$1.log" 2>&1 &
+  echo $! > "./bin/${1,,}.pid"
+}
+
 # etapas são preenchidas em tasks seguintes
 etapa1() {
   banner "Etapa 1 · Identidade"
@@ -63,7 +77,18 @@ etapa1() {
 }
 etapa2() { echo "etapa2 ainda não implementada"; }
 etapa3() { echo "etapa3 ainda não implementada"; }
-etapa4() { echo "etapa4 ainda não implementada"; }
+etapa4() {
+  banner "Etapa 4 · Gossip (A→B→C, local)"
+  bash scripts/stop.sh >/dev/null 2>&1 || true
+  run_step "compila o nó" "go build -o ./bin/gossipnode ."
+  local EC EB
+  EC=$(./bin/gossipnode -key "$KEYC" -port 30303 -print-enode)
+  EB=$(./bin/gossipnode -key "$KEYB" -port 30302 -print-enode)
+  run_step "sobe C (fim da linha)" "start_node C $KEYC 30303 '' '' && wait_for ./bin/C.log 'no ar' && cat ./bin/C.log"
+  run_step "sobe B e disca C"      "start_node B $KEYB 30302 '$EC' '' && wait_for ./bin/B.log 'peer conectado' && cat ./bin/B.log"
+  run_step "A origina → relay A→B→C" "start_node A $KEYA 30301 '$EB' 'olá, devp2p!' && wait_for ./bin/C.log 'recv' && sleep 0.5 && cat ./bin/A.log ./bin/B.log ./bin/C.log"
+  run_step "encerra os nós" "bash scripts/stop.sh"
+}
 
 all() { etapa1; etapa2; etapa3; etapa4; }
 
