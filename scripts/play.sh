@@ -2,7 +2,6 @@
 # Playground runner para o workshop DevP2P.
 # Fonte da verdade dos comandos. `make etapaN` roda direto; `make play` confirma cada comando.
 set -uo pipefail
-cd "$(dirname "$0")/.."
 
 DEVP2P="github.com/ethereum/go-ethereum/cmd/devp2p@v1.17.4"
 
@@ -68,4 +67,7 @@ main() {
   esac
 }
 
-if [ "${BASH_SOURCE[0]}" = "${0}" ]; then main "$@"; fi
+if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
+  cd "$(dirname "$0")/.."
+  main "$@"
+fi
