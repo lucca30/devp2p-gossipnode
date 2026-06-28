@@ -120,6 +120,7 @@ etapa4() {
 all() { etapa1; etapa2; etapa3; etapa4; }
 
 main() {
+  trap 'bash scripts/stop.sh >/dev/null 2>&1 || true' EXIT
   case "${1:-all}" in
     etapa1) etapa1 ;;
     etapa2) etapa2 ;;
