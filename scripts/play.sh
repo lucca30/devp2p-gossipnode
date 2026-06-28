@@ -97,7 +97,9 @@ etapa3() {
     local cmd="go run $DEVP2P rlpx ping '$b'"
     printf '\n  %b# handshake RLPx + Hello (capabilities)%b\n  %b$ %s%b\n' "$c_dim" "$c_off" "$c_cmd" "$cmd" "$c_off"
     [ "${INTERACTIVE:-0}" = 1 ] && { prompt_continue || continue; }
-    if eval "$cmd" | tee /dev/tty | grep -q "Caps:"; then return 0; fi
+    local res; res="$(eval "$cmd" 2>&1)"
+    printf '%s\n' "$res"
+    if printf '%s\n' "$res" | grep -q "Caps:"; then return 0; fi
     echo "  (esse bootnode recusou/indisponível — tentando o próximo)"
   done
   echo "  nenhum bootnode respondeu agora — tente de novo (a rede pública varia)."
