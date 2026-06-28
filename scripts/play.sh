@@ -75,7 +75,17 @@ etapa1() {
   run_step "abre o ENR: Node ID + 5 pares" \
     "go run $DEVP2P enrdump \"\$(cat demo.enr)\""
 }
-etapa2() { echo "etapa2 ainda não implementada"; }
+etapa2() {
+  banner "Etapa 2 · Discovery (crawl da DHT)"
+  if ! need_internet; then
+    echo "  precisa de internet — pulando. Veja a saída real no slide 9."
+    return 0
+  fi
+  run_step "varre a DHT a partir dos bootnodes (~30s)" \
+    "go run $DEVP2P discv4 crawl --timeout 30s nodes.json"
+  run_step "conta os ENRs achados" \
+    "go run $DEVP2P nodeset info nodes.json"
+}
 etapa3() { echo "etapa3 ainda não implementada"; }
 etapa4() {
   banner "Etapa 4 · Gossip (A→B→C, local)"
