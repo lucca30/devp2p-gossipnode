@@ -1,2 +1,6 @@
 /.superpowers/
 /bin/
+demo.key
+demo.enr
+nodes.json
+nodes2.json
