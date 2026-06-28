@@ -86,7 +86,22 @@ etapa2() {
   run_step "conta os ENRs achados" \
     "go run $DEVP2P nodeset info nodes.json"
 }
-etapa3() { echo "etapa3 ainda não implementada"; }
+etapa3() {
+  banner "Etapa 3 · Conexão (rlpx ping)"
+  if ! need_internet; then
+    echo "  precisa de internet — pulando. Veja o Hello real no slide 10."
+    return 0
+  fi
+  local b
+  for b in "${BOOTNODES[@]}"; do
+    local cmd="go run $DEVP2P rlpx ping '$b'"
+    printf '\n  %b# handshake RLPx + Hello (capabilities)%b\n  %b$ %s%b\n' "$c_dim" "$c_off" "$c_cmd" "$cmd" "$c_off"
+    [ "${INTERACTIVE:-0}" = 1 ] && { prompt_continue || continue; }
+    if eval "$cmd" | tee /dev/tty | grep -q "Caps:"; then return 0; fi
+    echo "  (esse bootnode recusou/indisponível — tentando o próximo)"
+  done
+  echo "  nenhum bootnode respondeu agora — tente de novo (a rede pública varia)."
+}
 etapa4() {
   banner "Etapa 4 · Gossip (A→B→C, local)"
   bash scripts/stop.sh >/dev/null 2>&1 || true
