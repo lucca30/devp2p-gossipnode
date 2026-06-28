@@ -4,6 +4,17 @@ Um nó P2P mínimo construído sobre a biblioteca `p2p` do [go-ethereum](https:/
 
 Material de apoio do workshop "DevP2P na prática". A apresentação é o centro; este repo é para você rodar em casa, com calma.
 
+## Playground guiado
+
+```bash
+make play       # passo a passo: mostra cada comando, você dá Enter, vê o resultado
+make etapa1     # só identidade (chave → enode → ENR)
+make etapa2     # só discovery (crawl da DHT — precisa de internet)
+make etapa3     # só conexão (rlpx ping — precisa de internet)
+make etapa4     # só gossip (relay A→B→C, local)
+```
+`make play` percorre as 4 etapas; cada `make etapaN` roda uma só, pra repetir à vontade.
+
 ## Rode em casa em 2 comandos
 
 ```bash
